@@ -1,6 +1,6 @@
 library(targets)
 
-tar_option_set(packages = c("tidyverse", "data.table", "janitor", "curl", "fs", "pointblank", "duckplyr", "decoder", "ggplot2", "gt"))
+tar_option_set(packages = c("tidyverse", "data.table", "janitor", "curl", "fs", "pointblank", "duckplyr", "decoder", "ggplot2", "gt", "scales"))
 
 tar_source("R/functions.R")
 
@@ -39,5 +39,26 @@ list(
   tar_target(
     cohort_linked,
     build_linked_cohort(patients_clean, conditions_clean, encounters_clean)
+  ),
+
+  tar_target(
+    conditions_enriched,
+    classify_and_enrich_conditions(conditions_clean, patients_clean)
+  ),
+  tar_target(
+    patient_summary,
+    build_patient_summary(patients_clean, conditions_enriched, encounters_clean)
+  ),
+  tar_target(
+    tbl_cohort_summary,
+    make_cohort_summary_table(patient_summary)
+  ),
+  tar_target(
+    fig_annual_trends,
+    plot_annual_category_trends(conditions_enriched)
+  ),
+  tar_target(
+    fig_followup_age,
+    plot_followup_duration_by_age(conditions_enriched, cohort_linked)
   )
 )
