@@ -22,5 +22,22 @@ list(
       out_dir = "data-parquet"
     ),
     format = "file"
+  ),
+
+  tar_target(
+    patients_clean,
+    clean_patients(parquet_dir)
+  ),
+  tar_target(
+    conditions_clean,
+    clean_conditions(parquet_dir, min_year = 1975L)
+  ),
+  tar_target(
+    encounters_clean,
+    clean_encounters(parquet_dir, min_year = 1975L)
+  ),
+  tar_target(
+    cohort_linked,
+    build_linked_cohort(patients_clean, conditions_clean, encounters_clean)
   )
 )
