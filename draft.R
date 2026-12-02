@@ -108,3 +108,11 @@ print(lnk_cln[, .(
   median_fu_years = round(median(follow_up_days_from_dx, na.rm = TRUE) / 365.25, 1),
   pct_censored = round(100 * mean(is_censored, na.rm = TRUE), 1)
 ), by = age_group])
+
+
+
+targets::tar_read(tbl_cohort_summary)
+print(targets::tar_read(fig_annual_trends))
+print(targets::tar_read(fig_cost_by_class))
+targets::tar_read(tbl_top_clinical)
+print(targets::tar_read(fig_km_survival))

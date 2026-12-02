@@ -1,6 +1,6 @@
 library(targets)
 
-tar_option_set(packages = c("tidyverse", "data.table", "janitor", "curl", "fs", "pointblank", "duckplyr", "decoder", "ggplot2", "gt", "scales"))
+tar_option_set(packages = c("tidyverse", "data.table", "janitor", "curl", "fs", "pointblank", "duckplyr", "decoder", "ggplot2", "gt", "scales", "survival", "ggsurvfit"))
 
 tar_source("R/functions.R")
 
@@ -58,7 +58,15 @@ list(
     plot_annual_category_trends(conditions_enriched)
   ),
   tar_target(
-    fig_followup_age,
-    plot_followup_duration_by_age(conditions_enriched, cohort_linked)
+    fig_cost_by_class,
+    plot_cost_by_encounter_class(encounters_clean)
+  ),
+  tar_target(
+    tbl_top_clinical,
+    make_top_clinical_table(conditions_enriched, cohort_linked, top_n = 8L)
+  ),
+  tar_target(
+    fig_km_survival,
+    plot_km_follow_up(conditions_enriched, patient_summary)
   )
 )

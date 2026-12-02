@@ -358,7 +358,7 @@ make_cohort_summary_table <- function(patient_summary_dt) {
 
 plot_annual_category_trends <- function(conditions_enriched_dt) {
   annual_dt <- conditions_enriched_dt[
-    !is.na(start_year) & start_year >= 1975 & start_year <= 2025,
+    !is.na(start_year) & start_year >= 1975 & start_year <= 2024,
     .(n_records = .N),
     by = .(start_year, record_category)
   ]
@@ -371,7 +371,7 @@ plot_annual_category_trends <- function(conditions_enriched_dt) {
     ggplot2::scale_x_continuous(breaks = seq(1975, 2025, by = 10)) +
     ggplot2::scale_y_continuous(labels = scales::comma) +
     ggplot2::labs(
-      title = "Annual Condition & Event Records by Category (1975-2025)",
+      title = "Annual Condition & Event Records by Category (1975-2024)",
       x = "Year of Record Start",
       y = "Number of Records",
       color = "Record Category"
@@ -379,31 +379,113 @@ plot_annual_category_trends <- function(conditions_enriched_dt) {
     ggplot2::theme_minimal(base_size = 12)
 }
 
-plot_followup_duration_by_age <- function(conditions_enriched_dt, cohort_linked_dt) {
-  dx_sub <- conditions_enriched_dt[
-    age_group %in% c("Youth (<18)", "Adult (18-64)", "Senior (65+)"),
-    .(patient_id, start_date, age_group, record_category)
+plot_cost_by_encounter_class <- function(encounters_dt) {
+  top_classes <- c("ambulatory", "wellness", "outpatient", "emergency", "urgentcare", "inpatient", "snf")
+
+  sub_dt <- encounters_dt[
+    encounterclass %in% top_classes & !is.na(total_claim_cost) & total_claim_cost > 0
   ]
 
-  pat_end <- unique(cohort_linked_dt[, .(patient_id, event_end_date, is_censored)])
-  pat_end <- pat_end[!is.na(patient_id)][!duplicated(patient_id)]
+  cls_order <- sub_dt[, .(med_cost = stats::median(total_claim_cost)), by = encounterclass][
+    order(med_cost)
+  ]$encounterclass
 
-  merged <- merge(dx_sub, pat_end, by = "patient_id", all.x = FALSE)
-  merged[, follow_up_years := pmax(
+  sub_dt[, encounter_class_f := factor(encounterclass, levels = cls_order)]
+
+  ggplot2::ggplot(
+    sub_dt,
+    ggplot2::aes(x = encounter_class_f, y = total_claim_cost, fill = encounter_class_f)
+  ) +
+    ggplot2::geom_boxplot(outlier.alpha = 0.12, show.legend = FALSE) +
+    ggplot2::scale_y_log10(labels = scales::dollar) +
+    ggplot2::coord_flip() +
+    ggplot2::labs(
+      title = "Encounter Claim Cost Distribution by Care Setting (1975+)",
+      x = "Encounter Class",
+      y = "Total Claim Cost (Log Scale, USD)"
+    ) +
+    ggplot2::theme_minimal(base_size = 12)
+}
+
+make_top_clinical_table <- function(conditions_enriched_dt, cohort_linked_dt, top_n = 8L) {
+  clin_dt <- conditions_enriched_dt[record_category == "Clinical / Health Condition"]
+
+  end_lookup <- unique(cohort_linked_dt[, .(patient_id, event_end_date, is_censored)])
+  end_lookup <- end_lookup[!is.na(patient_id)][!duplicated(patient_id)]
+
+  merged <- merge(clin_dt, end_lookup, by = "patient_id", all.x = TRUE)
+  merged[, fu_years := pmax(
     0,
     as.numeric(difftime(event_end_date, start_date, units = "days")) / 365.25
   )]
 
-  ggplot2::ggplot(
-    merged,
-    ggplot2::aes(x = age_group, y = follow_up_years, fill = age_group)
-  ) +
-    ggplot2::geom_boxplot(outlier.alpha = 0.15, show.legend = FALSE) +
-    ggplot2::scale_y_continuous(labels = scales::comma) +
+  top_desc <- merged[, .(n_records = .N), by = description][order(-n_records)][seq_len(min(top_n, .N))]$description
+
+  tbl_dt <- merged[description %in% top_desc, .(
+    n_records = .N,
+    n_patients = data.table::uniqueN(patient_id),
+    median_age_dx = round(stats::median(age_at_dx, na.rm = TRUE), 1),
+    median_fu_yrs = round(stats::median(fu_years, na.rm = TRUE), 1),
+    iqr_fu_yrs = round(stats::IQR(fu_years, na.rm = TRUE), 1),
+    pct_censored = round(100 * mean(is_censored, na.rm = TRUE), 1)
+  ), by = description][order(-n_records)]
+
+  gt::gt(tbl_dt) |>
+    gt::cols_label(
+      description = "Clinical Condition / Finding",
+      n_records = "Records (n)",
+      n_patients = "Patients (n)",
+      median_age_dx = "Median Age at Start",
+      median_fu_yrs = "Median Follow-Up (yrs)",
+      iqr_fu_yrs = "IQR Follow-Up (yrs)",
+      pct_censored = "Censored (%)"
+    ) |>
+    gt::fmt_number(columns = c(n_records, n_patients), decimals = 0, use_seps = TRUE)
+}
+
+plot_km_follow_up <- function(conditions_enriched_dt, patient_summary_dt) {
+  obs_end_date <- max(
+    as.Date(patient_summary_dt$deathdate),
+    as.Date(conditions_enriched_dt$start_date),
+    na.rm = TRUE
+  )
+
+  first_clin <- as.data.frame(conditions_enriched_dt) |>
+    dplyr::filter(
+      record_category == "Clinical / Health Condition",
+      !is.na(patient_id),
+      !is.na(start_date)
+    ) |>
+    dplyr::mutate(start_date = as.Date(start_date)) |>
+    dplyr::group_by(patient_id) |>
+    dplyr::summarise(
+      first_clin_date = min(start_date, na.rm = TRUE),
+      .groups = "drop"
+    )
+
+  surv_df <- as.data.frame(patient_summary_dt) |>
+    dplyr::inner_join(first_clin, by = "patient_id") |>
+    dplyr::mutate(
+      deathdate = as.Date(deathdate),
+      end_dt = dplyr::if_else(!is.na(deathdate), deathdate, obs_end_date),
+      time_yrs = pmax(0, as.numeric(difftime(end_dt, first_clin_date, units = "days")) / 365.25),
+      status = as.integer(!is.na(deathdate))
+    ) |>
+    dplyr::filter(!is.na(time_yrs), !is.na(status))
+
+  fit <- survival::survfit(
+    survival::Surv(time = time_yrs, event = status) ~ 1,
+    data = surv_df
+  )
+
+  ggsurvfit::ggsurvfit(fit, linewidth = 0.9) +
+    ggsurvfit::add_confidence_interval() +
+    ggsurvfit::add_risktable() +
+    ggplot2::scale_x_continuous(breaks = seq(0, 50, by = 10)) +
     ggplot2::labs(
-      title = "Follow-Up Duration After Record Start by Age Group",
-      x = "Age Group at Record Start",
-      y = "Follow-Up Duration (Years)"
+      title = "Follow-Up After First 1975+ Clinical Record",
+      x = "Years Since First Clinical Record",
+      y = "Observed Survival Probability"
     ) +
-    ggplot2::theme_minimal(base_size = 12)
+    ggplot2::theme_minimal(base_size = 11)
 }
