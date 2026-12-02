@@ -113,6 +113,12 @@ print(lnk_cln[, .(
 
 targets::tar_read(tbl_cohort_summary)
 print(targets::tar_read(fig_annual_trends))
-print(targets::tar_read(fig_cost_by_class))
 targets::tar_read(tbl_top_clinical)
+print(targets::tar_read(fig_km_survival))
+print(targets::tar_read(fig_cost_by_class))
+
+targets::tar_read(tbl_cohort_summary)
+print(targets::tar_read(fig_annual_trends))
+targets::tar_read(tbl_top_clinical)
+print(targets::tar_read(fig_cost_by_class))
 print(targets::tar_read(fig_km_survival))

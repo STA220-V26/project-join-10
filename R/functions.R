@@ -271,7 +271,7 @@ classify_and_enrich_conditions <- function(conditions_dt, patients_dt) {
 
 build_patient_summary <- function(patients_dt, conditions_enriched_dt, encounters_dt) {
   obs_end_date <- max(
-    c(encounters_dt$start_date, patients_dt$deathdate),
+    c(as.Date(encounters_dt$start_date), as.Date(patients_dt$deathdate)),
     na.rm = TRUE
   )
 
@@ -286,11 +286,26 @@ build_patient_summary <- function(patients_dt, conditions_enriched_dt, encounter
     n_cond_records_1975plus = .N,
     n_chronic_records_1975plus = sum(is_chronic_focus, na.rm = TRUE),
     n_sdoh_records_1975plus = sum(record_category == "Social / SDOH", na.rm = TRUE),
-    first_dx_date_1975plus = min(start_date, na.rm = TRUE)
+    first_dx_date_1975plus = min(as.Date(start_date), na.rm = TRUE)
   ), by = patient_id]
 
   out <- merge(patients_dt, enc_sum, by = "patient_id", all.x = TRUE)
   out <- merge(out, cond_sum, by = "patient_id", all.x = TRUE)
+
+  out[, `:=`(
+    deathdate = as.Date(deathdate),
+    first_dx_date_1975plus = as.Date(first_dx_date_1975plus)
+  )]
+
+  end_date_vec <- as.Date(
+    ifelse(!is.na(out$deathdate), as.numeric(out$deathdate), as.numeric(obs_end_date)),
+    origin = "1970-01-01"
+  )
+
+  anchor_vec <- as.Date(
+    ifelse(!is.na(out$first_dx_date_1975plus), as.numeric(out$first_dx_date_1975plus), as.numeric(as.Date("1975-01-01"))),
+    origin = "1970-01-01"
+  )
 
   out[, `:=`(
     n_encounters_1975plus = data.table::fcoalesce(n_encounters_1975plus, 0L),
@@ -299,20 +314,11 @@ build_patient_summary <- function(patients_dt, conditions_enriched_dt, encounter
     n_cond_records_1975plus = data.table::fcoalesce(n_cond_records_1975plus, 0L),
     n_chronic_records_1975plus = data.table::fcoalesce(n_chronic_records_1975plus, 0L),
     n_sdoh_records_1975plus = data.table::fcoalesce(n_sdoh_records_1975plus, 0L),
-    end_date_obs = data.table::fifelse(!is.na(deathdate), deathdate, obs_end_date),
-    is_censored = is.na(deathdate)
-  )]
-
-  anchor_date <- data.table::fifelse(
-    !is.na(out$first_dx_date_1975plus),
-    out$first_dx_date_1975plus,
-    as.Date("1975-01-01")
-  )
-
-  out[, `:=`(
+    end_date_obs = end_date_vec,
+    is_censored = is.na(deathdate),
     obs_years_from_anchor = pmax(
       0,
-      as.numeric(difftime(end_date_obs, anchor_date, units = "days")) / 365.25
+      as.numeric(difftime(end_date_vec, anchor_vec, units = "days")) / 365.25
     ),
     status_group = data.table::fcase(
       is.na(deathdate), "Alive / Censored",
@@ -341,18 +347,23 @@ make_cohort_summary_table <- function(patient_summary_dt) {
       status_group = "Vital Status",
       n_patients = "Patients (n)",
       pct_female = "Female (%)",
-      median_income = "Median Income",
-      iqr_income = "IQR Income",
-      median_claim_cost = "Median Claim Cost (1975+)",
-      iqr_claim_cost = "IQR Claim Cost",
+      median_income = "Median Income (USD)",
+      iqr_income = "IQR Income (USD)",
+      median_claim_cost = "Median Claim Cost, 1975+ (USD)",
+      iqr_claim_cost = "IQR Claim Cost (USD)",
       median_obs_years = "Median Follow-Up (yrs)",
       iqr_obs_years = "IQR Follow-Up (yrs)",
-      pct_with_chronic = "Any Chronic Record (%)"
+      pct_with_chronic = "Keyword Chronic Record (%)"
     ) |>
     gt::fmt_number(
       columns = c(n_patients, median_income, iqr_income, median_claim_cost, iqr_claim_cost),
       decimals = 0,
       use_seps = TRUE
+    ) |>
+    gt::tab_source_note(
+      gt::md(
+        "Note: IQR = Q3 - Q1. Follow-up is measured from first 1975+ record (or 1975-01-01 if none) to deathdate or observation end (right-censored if alive). Keyword Chronic Record (%) reflects patients with >=1 record matching chronic-focus keywords."
+      )
     )
 }
 
@@ -377,6 +388,54 @@ plot_annual_category_trends <- function(conditions_enriched_dt) {
       color = "Record Category"
     ) +
     ggplot2::theme_minimal(base_size = 12)
+}
+
+make_top_clinical_table <- function(conditions_enriched_dt, cohort_linked_dt, top_n = 8L) {
+  clin_dt <- conditions_enriched_dt[record_category == "Clinical / Health Condition"]
+
+  end_lookup <- unique(cohort_linked_dt[, .(patient_id, event_end_date, is_censored)])
+  end_lookup <- end_lookup[!is.na(patient_id)][!duplicated(patient_id)]
+  end_lookup[, `:=`(
+    event_end_date = as.Date(event_end_date),
+    is_censored = as.logical(is_censored)
+  )]
+
+  merged <- merge(clin_dt, end_lookup, by = "patient_id", all.x = TRUE)
+  merged[, `:=`(
+    start_date = as.Date(start_date),
+    fu_years = pmax(
+      0,
+      as.numeric(difftime(as.Date(event_end_date), as.Date(start_date), units = "days")) / 365.25
+    )
+  )]
+
+  top_desc <- merged[, .(n_records = .N), by = description][order(-n_records)][seq_len(min(top_n, .N))]$description
+
+  tbl_dt <- merged[description %in% top_desc, .(
+    n_records = .N,
+    n_patients = data.table::uniqueN(patient_id),
+    median_age_dx = round(stats::median(age_at_dx, na.rm = TRUE), 1),
+    median_fu_yrs = round(stats::median(fu_years, na.rm = TRUE), 1),
+    iqr_fu_yrs = round(stats::IQR(fu_years, na.rm = TRUE), 1),
+    pct_censored = round(100 * mean(is_censored, na.rm = TRUE), 1)
+  ), by = description][order(-n_records)]
+
+  gt::gt(tbl_dt) |>
+    gt::cols_label(
+      description = "Clinical Condition / Finding",
+      n_records = "Records (n)",
+      n_patients = "Patients (n)",
+      median_age_dx = "Median Age at Start",
+      median_fu_yrs = "Median Follow-Up (yrs)",
+      iqr_fu_yrs = "IQR Follow-Up (yrs)",
+      pct_censored = "Censored (%)"
+    ) |>
+    gt::fmt_number(columns = c(n_records, n_patients), decimals = 0, use_seps = TRUE) |>
+    gt::tab_source_note(
+      gt::md(
+        "Note: Restricted to records classified as Clinical / Health Condition (1975+). Follow-up is measured from record start to deathdate or observation end; IQR = Q3 - Q1."
+      )
+    )
 }
 
 plot_cost_by_encounter_class <- function(encounters_dt) {
@@ -405,42 +464,6 @@ plot_cost_by_encounter_class <- function(encounters_dt) {
       y = "Total Claim Cost (Log Scale, USD)"
     ) +
     ggplot2::theme_minimal(base_size = 12)
-}
-
-make_top_clinical_table <- function(conditions_enriched_dt, cohort_linked_dt, top_n = 8L) {
-  clin_dt <- conditions_enriched_dt[record_category == "Clinical / Health Condition"]
-
-  end_lookup <- unique(cohort_linked_dt[, .(patient_id, event_end_date, is_censored)])
-  end_lookup <- end_lookup[!is.na(patient_id)][!duplicated(patient_id)]
-
-  merged <- merge(clin_dt, end_lookup, by = "patient_id", all.x = TRUE)
-  merged[, fu_years := pmax(
-    0,
-    as.numeric(difftime(event_end_date, start_date, units = "days")) / 365.25
-  )]
-
-  top_desc <- merged[, .(n_records = .N), by = description][order(-n_records)][seq_len(min(top_n, .N))]$description
-
-  tbl_dt <- merged[description %in% top_desc, .(
-    n_records = .N,
-    n_patients = data.table::uniqueN(patient_id),
-    median_age_dx = round(stats::median(age_at_dx, na.rm = TRUE), 1),
-    median_fu_yrs = round(stats::median(fu_years, na.rm = TRUE), 1),
-    iqr_fu_yrs = round(stats::IQR(fu_years, na.rm = TRUE), 1),
-    pct_censored = round(100 * mean(is_censored, na.rm = TRUE), 1)
-  ), by = description][order(-n_records)]
-
-  gt::gt(tbl_dt) |>
-    gt::cols_label(
-      description = "Clinical Condition / Finding",
-      n_records = "Records (n)",
-      n_patients = "Patients (n)",
-      median_age_dx = "Median Age at Start",
-      median_fu_yrs = "Median Follow-Up (yrs)",
-      iqr_fu_yrs = "IQR Follow-Up (yrs)",
-      pct_censored = "Censored (%)"
-    ) |>
-    gt::fmt_number(columns = c(n_records, n_patients), decimals = 0, use_seps = TRUE)
 }
 
 plot_km_follow_up <- function(conditions_enriched_dt, patient_summary_dt) {
