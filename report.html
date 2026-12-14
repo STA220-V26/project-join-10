@@ -6,8 +6,10 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="author" content="Shuyang Qiao">
+<meta name="dcterms.date" content="2026-12-14">
 
-<title>report</title>
+<title>STA220 — Health Data Project Report</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -25,41 +27,6 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
-}
-/* CSS for syntax highlighting */
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
-}
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-}
-pre.numberSource code
-  { counter-reset: source-line 0; }
-pre.numberSource code > span
-  { position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-  { content: counter(source-line);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-  }
-pre.numberSource { margin-left: 3em;  padding-left: 4px; }
-div.sourceCode
-  {   }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -109,104 +76,92 @@ window.Quarto = {
 
 </head>
 
-<body class="fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<body class="quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
-
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="report.pdf"><i class="bi bi-file-pdf"></i>Typst</a></li></ul></div></div>
 <main class="content" id="quarto-document-content" tabindex="-1">
 
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">STA220 — Health Data Project Report</h1>
+</div>
 
 
 
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Longitudinal Record Evolution, Care-Setting Costs, and Follow-Up Patterns in a 1975+ Synthea Cohort"</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "STA220 — ECS4 Exploratory Data Analysis Report"</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> today</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">  typst:</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">    toc: true</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">    toc-depth: 2</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co">    number-sections: true</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co">    margin:</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co">      x: 2cm</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co">      y: 2.2cm</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="an">execute:</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co">  echo: false</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co">  warning: false</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co">  message: false</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>::: {.cell}</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="in">```{.r .cell-code}</span></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(targets)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: package 'targets' was built under R version 4.5.2</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(gt)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: package 'gt' was built under R version 4.5.3</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: package 'ggplot2' was built under R version 4.5.3</code></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggsurvfit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning: package 'ggsurvfit' was built under R version 4.5.3</code></pre>
-</div>
-<p>:::</p>
-<section id="research-question-and-motivation" class="level2">
-<h2 class="anchored" data-anchor-id="research-question-and-motivation">Research Question and Motivation</h2>
-<p>Electronic health record (EHR) and administrative claims repositories often mix true clinical diagnoses with routine administrative encounters and social determinants of health (SDOH) screenings, while right-censoring and skewed healthcare expenditures complicate longitudinal interpretation. Using multi-table linked synthetic EHR data from Synthea restricted to records starting in 1975 or later, this report investigates three connected questions:</p>
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Shuyang Qiao </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 14, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="research-question" class="level2">
+<h2 class="anchored" data-anchor-id="research-question">Research Question</h2>
+<p>Electronic health record (EHR) and administrative claims repositories often mix true clinical diagnoses with routine administrative encounters and social determinants of health screenings. Using the synthetic EHR data from <em>Synthea</em>, this report investigates three main questions:</p>
 <ol type="1">
-<li>How have annual record volumes evolved between 1975 and 2024 across clinical/health conditions, social determinants of health (SDOH), and administrative/routine entries?</li>
-<li>How do per-encounter claim costs differ across major healthcare delivery settings?</li>
-<li>What patterns of follow-up duration, mortality event accumulation, and right-censoring emerge from patients’ first recorded 1975+ clinical condition through recorded death or the end of the observation window?</li>
+<li>How have annual record volumes evolved since 1975 across clinical/health conditions, social determinants of health (SDOH), and administrative/routine entries?</li>
+<li>How do per-encounter claim costs differ across major healthcare settings?</li>
+<li>How does observed follow-up progress from the first clinical record to death or observation end?</li>
 </ol>
 </section>
-<section id="data-and-reproducible-pipeline" class="level2">
-<h2 class="anchored" data-anchor-id="data-and-reproducible-pipeline">Data and Reproducible Pipeline</h2>
-<section id="data-sources-and-linkage-architecture" class="level3">
-<h3 class="anchored" data-anchor-id="data-sources-and-linkage-architecture">Data Sources and Linkage Architecture</h3>
-<p>The analysis links three relational tables from the Synthea synthetic dataset (<code>patients</code>, <code>conditions</code>, and <code>encounters</code>), materialized locally as Parquet files via <code>duckplyr</code> and processed inside a reproducible <code>{targets}</code> pipeline:</p>
+<section id="data" class="level2">
+<h2 class="anchored" data-anchor-id="data">Data</h2>
+<p>The analysis links three relational tables from the Synthea synthetic dataset (<code>patients</code>, <code>conditions</code>, and <code>encounters</code>), materialized locally as Parquet files via <code>duckplyr</code> and processed inside a reproducible <code>{targets}</code> pipeline.</p>
 <ul>
-<li><strong>Cohort Scope (<code>1975+</code>)</strong>: All <code>6,851</code> patients in the <code>patients</code> table are retained as the master cohort (<code>6,000</code> alive/right-censored and <code>851</code> deceased). Condition and encounter records are filtered to start dates on or after January 1, 1975, through the latest observed record date in early October 2025.</li>
-<li><strong>Record Categorization</strong>: Condition descriptions are classified using transparent rule-based text patterns into three mutually exclusive buckets: <strong>Administrative / Routine</strong> (e.g., medication reviews and routine encounters), <strong>Social / SDOH</strong> (e.g., employment status, stress, housing, social isolation, and violence/abuse screenings), and <strong>Clinical / Health Condition</strong> (all remaining diagnostic findings and disorders).</li>
-<li><strong>Follow-Up and Right-Censoring</strong>: For patients without a recorded <code>deathdate</code>, observation time is right-censored at the maximum observed date across the dataset (<code>2025-10-04</code>). Because healthcare costs and follow-up spans are heavily right-skewed and subject to censoring, continuous variables are summarized using medians and interquartile ranges (<span class="math inline">\(\text{IQR} = Q_3 - Q_1\)</span>).</li>
+<li>Cohort Scope: All <code>6,851</code> patients in the <code>patients</code> table are retained as the master cohort (<code>6,000</code> alive/right-censored and <code>851</code> deceased). Condition and encounter records are filtered to start dates on or after January 1, 1975, through the latest observed record date in early October 2025.</li>
+<li>Record Categorization: Condition descriptions are classified into three mutually exclusive buckets: <strong>Administrative / Routine</strong> (e.g., medication reviews and routine encounters), <strong>Social / SDOH</strong> (e.g., employment status, stress, housing, social isolation, and violence/abuse screenings), and <strong>Clinical / Health Condition</strong> (all remaining diagnostic findings and disorders).</li>
+<li>Follow-Up and Censoring: For patients without a recorded <code>deathdate</code>, observation time is right-censored at the maximum observed date across the dataset (<code>2025-10-04</code>). Because healthcare costs and follow-up spans are heavily right-skewed and subject to censoring, continuous variables are summarized using medians and interquartile ranges (<span class="math inline">\(\text{IQR} = Q_3 - Q_1\)</span>).</li>
 </ul>
 </section>
-</section>
-<section id="cohort-baseline-summary" class="level2">
-<h2 class="anchored" data-anchor-id="cohort-baseline-summary">Cohort Baseline Summary</h2>
+<section id="exploratory-data-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="exploratory-data-analysis">Exploratory Data Analysis</h2>
+<section id="cohort-baseline-summary" class="level3">
+<h3 class="anchored" data-anchor-id="cohort-baseline-summary">Cohort Baseline Summary</h3>
 <p><a href="#tbl-cohort-summary" class="quarto-xref">Table&nbsp;1</a> summarizes demographic, socioeconomic, expenditure, and follow-up characteristics across the <code>6,851</code> patients stratified by vital status. Deceased patients (<code>n = 851</code>) exhibit substantially higher cumulative 1975+ claim costs (median <code>$348,629</code>, IQR <code>$751,265</code>) than alive/right-censored patients (<code>n = 6,000</code>, median <code>$199,487</code>, IQR <code>$676,218</code>), reflecting intensive late-life healthcare utilization despite a slightly shorter median follow-up from their 1975+ anchor date (<code>30.9</code> years vs.&nbsp;<code>35.0</code> years). Over four-fifths of both groups have at least one record matching chronic-focus clinical keywords (<code>82.5%</code> among alive/censored and <code>86.6%</code> among deceased).</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>targets<span class="sc">::</span><span class="fu">tar_read</span>(tbl_cohort_summary)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div id="tbl-cohort-summary" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-cohort-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up duration by vital status (N = 6,851 patients).
+Table&nbsp;1: Cohort demographics, cumulative claim costs, and follow-up duration by vital status (N = 6,851 patients).
 </figcaption>
 <div aria-describedby="tbl-cohort-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div id="zwvlkmpwwe" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#zwvlkmpwwe table {
+<div id="hibauvrpzj" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#hibauvrpzj table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#zwvlkmpwwe thead, #zwvlkmpwwe tbody, #zwvlkmpwwe tfoot, #zwvlkmpwwe tr, #zwvlkmpwwe td, #zwvlkmpwwe th {
+#hibauvrpzj thead, #hibauvrpzj tbody, #hibauvrpzj tfoot, #hibauvrpzj tr, #hibauvrpzj td, #hibauvrpzj th {
   border-style: none;
 }
 
-#zwvlkmpwwe p {
+#hibauvrpzj p {
   margin: 0;
   padding: 0;
 }
 
-#zwvlkmpwwe .gt_table {
+#hibauvrpzj .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -232,12 +187,12 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   border-left-color: #D3D3D3;
 }
 
-#zwvlkmpwwe .gt_caption {
+#hibauvrpzj .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#zwvlkmpwwe .gt_title {
+#hibauvrpzj .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -249,7 +204,7 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   border-bottom-width: 0;
 }
 
-#zwvlkmpwwe .gt_subtitle {
+#hibauvrpzj .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -261,7 +216,7 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   border-top-width: 0;
 }
 
-#zwvlkmpwwe .gt_heading {
+#hibauvrpzj .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -273,13 +228,13 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   border-right-color: #D3D3D3;
 }
 
-#zwvlkmpwwe .gt_bottom_border {
+#hibauvrpzj .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#zwvlkmpwwe .gt_col_headings {
+#hibauvrpzj .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -294,7 +249,7 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   border-right-color: #D3D3D3;
 }
 
-#zwvlkmpwwe .gt_col_heading {
+#hibauvrpzj .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -314,7 +269,7 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   overflow-x: hidden;
 }
 
-#zwvlkmpwwe .gt_column_spanner_outer {
+#hibauvrpzj .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -326,15 +281,15 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   padding-right: 4px;
 }
 
-#zwvlkmpwwe .gt_column_spanner_outer:first-child {
+#hibauvrpzj .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#zwvlkmpwwe .gt_column_spanner_outer:last-child {
+#hibauvrpzj .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#zwvlkmpwwe .gt_column_spanner {
+#hibauvrpzj .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -346,11 +301,11 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   width: 100%;
 }
 
-#zwvlkmpwwe .gt_spanner_row {
+#hibauvrpzj .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#zwvlkmpwwe .gt_group_heading {
+#hibauvrpzj .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -376,7 +331,7 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   text-align: left;
 }
 
-#zwvlkmpwwe .gt_empty_group_heading {
+#hibauvrpzj .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -391,15 +346,15 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   vertical-align: middle;
 }
 
-#zwvlkmpwwe .gt_from_md > :first-child {
+#hibauvrpzj .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#zwvlkmpwwe .gt_from_md > :last-child {
+#hibauvrpzj .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#zwvlkmpwwe .gt_row {
+#hibauvrpzj .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -418,7 +373,7 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   overflow-x: hidden;
 }
 
-#zwvlkmpwwe .gt_stub {
+#hibauvrpzj .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -431,7 +386,7 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   padding-right: 5px;
 }
 
-#zwvlkmpwwe .gt_stub_row_group {
+#hibauvrpzj .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -445,15 +400,15 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   vertical-align: top;
 }
 
-#zwvlkmpwwe .gt_row_group_first td {
+#hibauvrpzj .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#zwvlkmpwwe .gt_row_group_first th {
+#hibauvrpzj .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#zwvlkmpwwe .gt_summary_row {
+#hibauvrpzj .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -463,16 +418,16 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   padding-right: 5px;
 }
 
-#zwvlkmpwwe .gt_first_summary_row {
+#hibauvrpzj .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#zwvlkmpwwe .gt_first_summary_row.thick {
+#hibauvrpzj .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#zwvlkmpwwe .gt_last_summary_row {
+#hibauvrpzj .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -482,7 +437,7 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   border-bottom-color: #D3D3D3;
 }
 
-#zwvlkmpwwe .gt_grand_summary_row {
+#hibauvrpzj .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -492,7 +447,7 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   padding-right: 5px;
 }
 
-#zwvlkmpwwe .gt_first_grand_summary_row {
+#hibauvrpzj .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -502,7 +457,7 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   border-top-color: #D3D3D3;
 }
 
-#zwvlkmpwwe .gt_last_grand_summary_row_top {
+#hibauvrpzj .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -512,11 +467,11 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   border-bottom-color: #D3D3D3;
 }
 
-#zwvlkmpwwe .gt_striped {
+#hibauvrpzj .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#zwvlkmpwwe .gt_table_body {
+#hibauvrpzj .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -525,7 +480,7 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   border-bottom-color: #D3D3D3;
 }
 
-#zwvlkmpwwe .gt_footnotes {
+#hibauvrpzj .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -539,7 +494,7 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   border-right-color: #D3D3D3;
 }
 
-#zwvlkmpwwe .gt_footnote {
+#hibauvrpzj .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -548,7 +503,7 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   padding-right: 5px;
 }
 
-#zwvlkmpwwe .gt_sourcenotes {
+#hibauvrpzj .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -562,7 +517,7 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   border-right-color: #D3D3D3;
 }
 
-#zwvlkmpwwe .gt_sourcenote {
+#hibauvrpzj .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -570,72 +525,72 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
   padding-right: 5px;
 }
 
-#zwvlkmpwwe .gt_left {
+#hibauvrpzj .gt_left {
   text-align: left;
 }
 
-#zwvlkmpwwe .gt_center {
+#hibauvrpzj .gt_center {
   text-align: center;
 }
 
-#zwvlkmpwwe .gt_right {
+#hibauvrpzj .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#zwvlkmpwwe .gt_font_normal {
+#hibauvrpzj .gt_font_normal {
   font-weight: normal;
 }
 
-#zwvlkmpwwe .gt_font_bold {
+#hibauvrpzj .gt_font_bold {
   font-weight: bold;
 }
 
-#zwvlkmpwwe .gt_font_italic {
+#hibauvrpzj .gt_font_italic {
   font-style: italic;
 }
 
-#zwvlkmpwwe .gt_super {
+#hibauvrpzj .gt_super {
   font-size: 65%;
 }
 
-#zwvlkmpwwe .gt_footnote_marks {
+#hibauvrpzj .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#zwvlkmpwwe .gt_asterisk {
+#hibauvrpzj .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#zwvlkmpwwe .gt_indent_1 {
+#hibauvrpzj .gt_indent_1 {
   text-indent: 5px;
 }
 
-#zwvlkmpwwe .gt_indent_2 {
+#hibauvrpzj .gt_indent_2 {
   text-indent: 10px;
 }
 
-#zwvlkmpwwe .gt_indent_3 {
+#hibauvrpzj .gt_indent_3 {
   text-indent: 15px;
 }
 
-#zwvlkmpwwe .gt_indent_4 {
+#hibauvrpzj .gt_indent_4 {
   text-indent: 20px;
 }
 
-#zwvlkmpwwe .gt_indent_5 {
+#hibauvrpzj .gt_indent_5 {
   text-indent: 25px;
 }
 
-#zwvlkmpwwe .katex-display {
+#hibauvrpzj .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#zwvlkmpwwe div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#hibauvrpzj div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -695,13 +650,10 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
 </div>
 </div>
 </section>
-<section id="temporal-evolution-and-clinical-condition-profile" class="level2">
-<h2 class="anchored" data-anchor-id="temporal-evolution-and-clinical-condition-profile">Temporal Evolution and Clinical Condition Profile</h2>
-<section id="annual-record-trends-by-category-19752024" class="level3">
-<h3 class="anchored" data-anchor-id="annual-record-trends-by-category-19752024">Annual Record Trends by Category (1975–2024)</h3>
-<p>Separating condition entries by record type clarifies how synthetic longitudinal documentation grows over time (<a href="#fig-annual-trends" class="quarto-xref">Figure&nbsp;1</a>). Across complete calendar years from 1975 through 2024, <strong>Clinical / Health Condition</strong> records consistently represent the largest volume, rising steadily from roughly <code>2,200</code> records per year in the mid-1970s to over <code>7,000</code> per year in the 2020s, with notable transient spikes around 2014 and 2020–2021. <strong>Social / SDOH</strong> records expand sharply after 2000 and surpass <strong>Administrative / Routine</strong> records, reaching nearly <code>6,000</code> annual records by 2024. Partial records from 2025 (ending in early October) are excluded from the line plot to avoid displaying an artificial terminal drop caused by incomplete calendar-year observation.</p>
+<section id="annual-record-trends-by-category" class="level3">
+<h3 class="anchored" data-anchor-id="annual-record-trends-by-category">Annual Record Trends by Category</h3>
+<p>Separating condition entries by record type shows longitudinal evolution (<a href="#fig-annual-trends" class="quarto-xref">Figure&nbsp;1</a>). Across complete calendar years from 1975 to 2024, Clinical / Health Condition records consistently represent the largest volume, rising from roughly <code>2,200</code> records per year in 1975 to over <code>7,000</code> per year in the 2020s, with notable spikes around 2014 and 2020. Social / SDOH records surpass Administrative / Routine records after 1992. All three records reached a remarkable higher level after 2015. Partial records from 2025 are excluded in this plot to avoid displaying an artificial drop caused by incomplete calendar-year observation.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>targets<span class="sc">::</span><span class="fu">tar_read</span>(fig_annual_trends)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div id="fig-annual-trends" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
@@ -709,42 +661,41 @@ Table&nbsp;1: Baseline demographics, cumulative 1975+ claim costs, and follow-up
 <img src="report_files/figure-html/fig-annual-trends-1.png" class="img-fluid figure-img" width="720">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-annual-trends-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: Annual volume of condition and event records by category across complete calendar years (1975–2024).
+Figure&nbsp;1: Annual condition and event records by category across calendar years (1975–2024).
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
 </section>
-<section id="most-frequent-clinical-and-health-conditions" class="level3">
-<h3 class="anchored" data-anchor-id="most-frequent-clinical-and-health-conditions">Most Frequent Clinical and Health Conditions</h3>
-<p>After filtering out administrative reminders and SDOH entries, <a href="#tbl-top-clinical" class="quarto-xref">Table&nbsp;2</a> reports the eight most frequently recorded items within the <strong>Clinical / Health Condition</strong> category. Common dental, upper respiratory, and routine reproductive findings dominate record counts—led by <em>Gingivitis (disorder)</em> (<code>42,188</code> records across <code>5,855</code> patients) and <em>Viral sinusitis (disorder)</em> (<code>21,862</code> records across <code>5,785</code> patients). Median age at record start aligns with clinical expectations: <em>Otitis media (disorder)</em> occurs primarily in early childhood (median age <code>3.0</code> years) and exhibits the longest post-record median follow-up (<code>24.2</code> years; <code>96.3%</code> right-censored), whereas periodontal findings (<em>Gingivitis</em> and <em>Gingival disease</em>) occur at older median ages (<code>40.0</code> and <code>38.7</code> years) with shorter median follow-up (<code>13.1</code> and <code>13.3</code> years).</p>
+<section id="most-frequent-clinical-conditions" class="level3">
+<h3 class="anchored" data-anchor-id="most-frequent-clinical-conditions">Most Frequent Clinical Conditions</h3>
+<p>After filtering out administrative reminders and SDOH entries, <a href="#tbl-top-clinical" class="quarto-xref">Table&nbsp;2</a> reports the eight most frequently recorded items within the Clinical / Health Condition category. Common dental and upper respiratory conditions dominate record counts: <em>Gingivitis</em> (<code>42,188</code> records across <code>5,855</code> patients) and <em>Viral sinusitis</em> (<code>21,862</code> records across <code>5,785</code> patients) are the most frequent. <em>Otitis media</em> occurs primarily in early childhood (median age <code>3.0</code> years) and shows the longest median follow-up (<code>24.2</code> years; <code>96.3%</code> right-censored), whereas periodontal disorders (<em>Gingivitis</em> and <em>Gingival disease</em>) occur at older median ages (<code>40.0</code> and <code>38.7</code> years) with shorter median follow-up (<code>13.1</code> and <code>13.3</code> years).</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>targets<span class="sc">::</span><span class="fu">tar_read</span>(tbl_top_clinical)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div id="tbl-top-clinical" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-top-clinical-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition category (1975+) with onset age, follow-up duration, and right-censoring proportions.
+Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition category (1975+).
 </figcaption>
 <div aria-describedby="tbl-top-clinical-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div id="vggubopftn" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#vggubopftn table {
+<div id="oynupwhiwk" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#oynupwhiwk table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#vggubopftn thead, #vggubopftn tbody, #vggubopftn tfoot, #vggubopftn tr, #vggubopftn td, #vggubopftn th {
+#oynupwhiwk thead, #oynupwhiwk tbody, #oynupwhiwk tfoot, #oynupwhiwk tr, #oynupwhiwk td, #oynupwhiwk th {
   border-style: none;
 }
 
-#vggubopftn p {
+#oynupwhiwk p {
   margin: 0;
   padding: 0;
 }
 
-#vggubopftn .gt_table {
+#oynupwhiwk .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -770,12 +721,12 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   border-left-color: #D3D3D3;
 }
 
-#vggubopftn .gt_caption {
+#oynupwhiwk .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#vggubopftn .gt_title {
+#oynupwhiwk .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -787,7 +738,7 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   border-bottom-width: 0;
 }
 
-#vggubopftn .gt_subtitle {
+#oynupwhiwk .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -799,7 +750,7 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   border-top-width: 0;
 }
 
-#vggubopftn .gt_heading {
+#oynupwhiwk .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -811,13 +762,13 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   border-right-color: #D3D3D3;
 }
 
-#vggubopftn .gt_bottom_border {
+#oynupwhiwk .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#vggubopftn .gt_col_headings {
+#oynupwhiwk .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -832,7 +783,7 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   border-right-color: #D3D3D3;
 }
 
-#vggubopftn .gt_col_heading {
+#oynupwhiwk .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -852,7 +803,7 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   overflow-x: hidden;
 }
 
-#vggubopftn .gt_column_spanner_outer {
+#oynupwhiwk .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -864,15 +815,15 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   padding-right: 4px;
 }
 
-#vggubopftn .gt_column_spanner_outer:first-child {
+#oynupwhiwk .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#vggubopftn .gt_column_spanner_outer:last-child {
+#oynupwhiwk .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#vggubopftn .gt_column_spanner {
+#oynupwhiwk .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -884,11 +835,11 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   width: 100%;
 }
 
-#vggubopftn .gt_spanner_row {
+#oynupwhiwk .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#vggubopftn .gt_group_heading {
+#oynupwhiwk .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -914,7 +865,7 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   text-align: left;
 }
 
-#vggubopftn .gt_empty_group_heading {
+#oynupwhiwk .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -929,15 +880,15 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   vertical-align: middle;
 }
 
-#vggubopftn .gt_from_md > :first-child {
+#oynupwhiwk .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#vggubopftn .gt_from_md > :last-child {
+#oynupwhiwk .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#vggubopftn .gt_row {
+#oynupwhiwk .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -956,7 +907,7 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   overflow-x: hidden;
 }
 
-#vggubopftn .gt_stub {
+#oynupwhiwk .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -969,7 +920,7 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   padding-right: 5px;
 }
 
-#vggubopftn .gt_stub_row_group {
+#oynupwhiwk .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -983,15 +934,15 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   vertical-align: top;
 }
 
-#vggubopftn .gt_row_group_first td {
+#oynupwhiwk .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#vggubopftn .gt_row_group_first th {
+#oynupwhiwk .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#vggubopftn .gt_summary_row {
+#oynupwhiwk .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1001,16 +952,16 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   padding-right: 5px;
 }
 
-#vggubopftn .gt_first_summary_row {
+#oynupwhiwk .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#vggubopftn .gt_first_summary_row.thick {
+#oynupwhiwk .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#vggubopftn .gt_last_summary_row {
+#oynupwhiwk .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1020,7 +971,7 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   border-bottom-color: #D3D3D3;
 }
 
-#vggubopftn .gt_grand_summary_row {
+#oynupwhiwk .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1030,7 +981,7 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   padding-right: 5px;
 }
 
-#vggubopftn .gt_first_grand_summary_row {
+#oynupwhiwk .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1040,7 +991,7 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   border-top-color: #D3D3D3;
 }
 
-#vggubopftn .gt_last_grand_summary_row_top {
+#oynupwhiwk .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1050,11 +1001,11 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   border-bottom-color: #D3D3D3;
 }
 
-#vggubopftn .gt_striped {
+#oynupwhiwk .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#vggubopftn .gt_table_body {
+#oynupwhiwk .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1063,7 +1014,7 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   border-bottom-color: #D3D3D3;
 }
 
-#vggubopftn .gt_footnotes {
+#oynupwhiwk .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1077,7 +1028,7 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   border-right-color: #D3D3D3;
 }
 
-#vggubopftn .gt_footnote {
+#oynupwhiwk .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1086,7 +1037,7 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   padding-right: 5px;
 }
 
-#vggubopftn .gt_sourcenotes {
+#oynupwhiwk .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1100,7 +1051,7 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   border-right-color: #D3D3D3;
 }
 
-#vggubopftn .gt_sourcenote {
+#oynupwhiwk .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1108,72 +1059,72 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
   padding-right: 5px;
 }
 
-#vggubopftn .gt_left {
+#oynupwhiwk .gt_left {
   text-align: left;
 }
 
-#vggubopftn .gt_center {
+#oynupwhiwk .gt_center {
   text-align: center;
 }
 
-#vggubopftn .gt_right {
+#oynupwhiwk .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#vggubopftn .gt_font_normal {
+#oynupwhiwk .gt_font_normal {
   font-weight: normal;
 }
 
-#vggubopftn .gt_font_bold {
+#oynupwhiwk .gt_font_bold {
   font-weight: bold;
 }
 
-#vggubopftn .gt_font_italic {
+#oynupwhiwk .gt_font_italic {
   font-style: italic;
 }
 
-#vggubopftn .gt_super {
+#oynupwhiwk .gt_super {
   font-size: 65%;
 }
 
-#vggubopftn .gt_footnote_marks {
+#oynupwhiwk .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#vggubopftn .gt_asterisk {
+#oynupwhiwk .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#vggubopftn .gt_indent_1 {
+#oynupwhiwk .gt_indent_1 {
   text-indent: 5px;
 }
 
-#vggubopftn .gt_indent_2 {
+#oynupwhiwk .gt_indent_2 {
   text-indent: 10px;
 }
 
-#vggubopftn .gt_indent_3 {
+#oynupwhiwk .gt_indent_3 {
   text-indent: 15px;
 }
 
-#vggubopftn .gt_indent_4 {
+#oynupwhiwk .gt_indent_4 {
   text-indent: 20px;
 }
 
-#vggubopftn .gt_indent_5 {
+#oynupwhiwk .gt_indent_5 {
   text-indent: 25px;
 }
 
-#vggubopftn .katex-display {
+#oynupwhiwk .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#vggubopftn div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#oynupwhiwk div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -1278,12 +1229,10 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
 </div>
 </div>
 </section>
-</section>
-<section id="healthcare-costs-across-care-settings" class="level2">
-<h2 class="anchored" data-anchor-id="healthcare-costs-across-care-settings">Healthcare Costs Across Care Settings</h2>
-<p>Encounter-level claim costs vary by more than an order of magnitude depending on care setting (<a href="#fig-cost-by-class" class="quarto-xref">Figure&nbsp;2</a>). Displayed on a base-10 logarithmic scale for positive-cost encounters (<code>1975+</code>), skilled nursing facility (<code>snf</code>) stays show the highest median claim cost (above <code>$10,000</code>), followed closely by <code>inpatient</code> hospitalizations (median near <code>$8,500</code> with a wide interquartile spread extending past <code>$30,000</code>). By contrast, <code>outpatient</code>, <code>emergency</code>, <code>wellness</code>, and <code>urgentcare</code> encounters cluster around median costs near <code>$850</code>–<code>$1,100</code>. Tight interquartile boxes for <code>wellness</code> and <code>urgentcare</code> reflect standardized routine fee schedules, while points beyond <span class="math inline">\(1.5 \times \text{IQR}\)</span> indicate occasional encounters involving additional diagnostics or procedures.</p>
+<section id="healthcare-costs-across-care-settings" class="level3">
+<h3 class="anchored" data-anchor-id="healthcare-costs-across-care-settings">Healthcare Costs Across Care Settings</h3>
+<p>Encounter-level claim costs vary depending on care setting (<a href="#fig-cost-by-class" class="quarto-xref">Figure&nbsp;2</a>). As shown on a base-10 logarithmic scale for positive cost encounters, skilled nursing facility (<code>snf</code>) has the highest median claim cost (above <code>$10,000</code>), followed by <code>inpatient</code> hospitalizations (median near <code>$8,500</code> with a very wide interquartile spread). <code>outpatient</code>, <code>emergency</code>, <code>wellness</code>, and <code>urgentcare</code> encounters cluster around median near <code>$850</code>–<code>$1,100</code>.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>targets<span class="sc">::</span><span class="fu">tar_read</span>(fig_cost_by_class)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div id="fig-cost-by-class" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
@@ -1291,18 +1240,17 @@ Table&nbsp;2: Top eight most frequent records in the Clinical / Health Condition
 <img src="report_files/figure-html/fig-cost-by-class-1.png" class="img-fluid figure-img" width="720">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cost-by-class-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2: Distribution of positive per-encounter claim costs (USD, log10 scale) across major care settings (1975+).
+Figure&nbsp;2: Distribution of per-encounter claim costs (log10 scale) across major care settings (1975+).
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
 </section>
-<section id="follow-up-duration-and-right-censoring-after-first-clinical-record" class="level2">
-<h2 class="anchored" data-anchor-id="follow-up-duration-and-right-censoring-after-first-clinical-record">Follow-Up Duration and Right-Censoring After First Clinical Record</h2>
-<p>To examine longitudinal observation spans without confounding from unrecorded pre-1975 baselines, <a href="#fig-km-survival" class="quarto-xref">Figure&nbsp;3</a> displays a single-cohort Kaplan–Meier curve starting at each patient’s first recorded 1975+ <strong>Clinical / Health Condition</strong> (<code>n = 6,687</code> patients with at least one clinical record; <code>164</code> cohort members without a 1975+ clinical record are excluded from this time-to-event denominator). The survival probability declines gradually over five decades, reaching approximately <code>92.5%</code> at 30 years (<code>3,701</code> still at risk; <code>375</code> cumulative deaths) and <code>77.0%</code> at 50 years (<code>719</code> still at risk; <code>800</code> cumulative deaths). Because the vast majority of patients remain alive when records end in October 2025, right-censoring governs the risk set reduction across follow-up intervals.</p>
+<section id="follow-up-after-first-clinical-record" class="level3">
+<h3 class="anchored" data-anchor-id="follow-up-after-first-clinical-record">Follow-Up After First Clinical Record</h3>
+<p><a href="#fig-km-survival" class="quarto-xref">Figure&nbsp;3</a> displays a single-cohort Kaplan–Meier curve starting at each patient’s first recorded Clinical / Health Condition (<code>n = 6,687</code> patients with at least one clinical record). The survival probability declines gradually over five decades, reaching approximately <code>92.5%</code> at 30 years and <code>77.0%</code> at 50 years. Because the vast majority of patients remain alive when records end in October 2025, the reduction in the risk set across follow-up intervals is primarily due to right-censoring.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>targets<span class="sc">::</span><span class="fu">tar_read</span>(fig_km_survival)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div id="fig-km-survival" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
@@ -1310,22 +1258,28 @@ Figure&nbsp;2: Distribution of positive per-encounter claim costs (USD, log10 sc
 <img src="report_files/figure-html/fig-km-survival-1.png" class="img-fluid figure-img" width="720">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-km-survival-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3: Single-cohort Kaplan–Meier curve of observed survival following each patient’s first 1975+ clinical record (n = 6,687), with 95% confidence band and risk table.
+Figure&nbsp;3: Kaplan–Meier curve of observed survival following each patient’s first 1975+ clinical record, with 95% confidence band and risk table.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
 </section>
-<section id="limitations-and-methodological-considerations" class="level2">
-<h2 class="anchored" data-anchor-id="limitations-and-methodological-considerations">Limitations and Methodological Considerations</h2>
-<p>Several structural limitations should be kept in mind when interpreting these findings:</p>
+</section>
+<section id="discussion" class="level2">
+<h2 class="anchored" data-anchor-id="discussion">Discussion</h2>
+<p>Key limitations include:</p>
 <ul>
-<li><strong>Synthetic Data Generation</strong>: Synthea simulates healthcare trajectories from rule-based disease modules and state-transition probabilities rather than real clinical populations; consequently, condition frequencies (such as high dental and acute respiratory counts) and standardized claim pricing reflect simulation parameters rather than empirical epidemiology.</li>
-<li><strong>Heuristic Text Classification</strong>: Separating administrative, SDOH, and clinical records via regular-expression keyword matching provides a clean exploratory partition without missing labels, but it is an approximation rather than a formal SNOMED CT ontology mapping.</li>
-<li><strong>Observation Window Truncation and Censoring</strong>: Filtering records to <code>1975+</code> left-truncates earlier life history for older birth cohorts, while data collection ending in early October 2025 right-censored <code>87.6%</code> (<code>6,000 / 6,851</code>) of the cohort and truncated the 2025 calendar year. In addition, the single-cohort Kaplan–Meier curve describes aggregate post-clinical follow-up and should not be interpreted as a causal survival estimate for any specific diagnosis. ```</li>
+<li>The synthetic Synthea data does not imply real-world evidence.</li>
+<li>This is a descriptive report, lacking formal statistical testing or survival modeling.</li>
+<li>The vast majority of patients are right-censored at observation end, and the K-M curve shows overall post-clinical follow-up rather than causal survival for any specific condition or treatment.</li>
 </ul>
-<hr>
+<p>Future extensions may include:</p>
+<ul>
+<li>Replace regex keyword matching with standardized code mappings (e.g., ICD-10 groupings).</li>
+<li>Refine specific condition and age subsets.</li>
+<li>Model chronic conditions as time-varying exposures.</li>
+</ul>
 </section>
 
 </main>
