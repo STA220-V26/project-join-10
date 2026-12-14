@@ -1,0 +1,15 @@
+*.zip
+data/
+data-fixed/
+data-parquet/
+data-raw/
+
+_targets/
+*_files/
+*_cache/
+
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+Thumbs.db

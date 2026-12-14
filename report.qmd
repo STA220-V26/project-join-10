@@ -1,0 +1,117 @@
+---
+title: "STA220 — Health Data Project Report"
+author: Shuyang Qiao
+date: 2026-12-14
+format:
+  typst:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    margin:
+      x: 2cm
+      y: 2.2cm
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+library(targets)
+library(gt)
+library(ggplot2)
+library(ggsurvfit)
+```
+
+
+
+## Research Question
+
+Electronic health record (EHR) and administrative claims repositories often mix true clinical diagnoses with routine administrative encounters and social determinants of health screenings. Using the synthetic EHR data from *Synthea*, this report investigates three main questions:
+
+1. How have annual record volumes evolved since 1975 across clinical/health conditions, social determinants of health (SDOH), and administrative/routine entries?
+2. How do per-encounter claim costs differ across major healthcare settings?
+3. How does observed follow-up progress from the first clinical record to death or observation end?
+
+
+## Data
+
+The analysis links three relational tables from the Synthea synthetic dataset (`patients`, `conditions`, and `encounters`), materialized locally as Parquet files via `duckplyr` and processed inside a reproducible `{targets}` pipeline.
+
+* Cohort Scope: All `6,851` patients in the `patients` table are retained as the master cohort (`6,000` alive/right-censored and `851` deceased). Condition and encounter records are filtered to start dates on or after January 1, 1975, through the latest observed record date in early October 2025.
+* Record Categorization: Condition descriptions are classified into three mutually exclusive buckets: **Administrative / Routine** (e.g., medication reviews and routine encounters), **Social / SDOH** (e.g., employment status, stress, housing, social isolation, and violence/abuse screenings), and **Clinical / Health Condition** (all remaining diagnostic findings and disorders).
+* Follow-Up and Censoring: For patients without a recorded `deathdate`, observation time is right-censored at the maximum observed date across the dataset (`2025-10-04`). Because healthcare costs and follow-up spans are heavily right-skewed and subject to censoring, continuous variables are summarized using medians and interquartile ranges ($\text{IQR} = Q_3 - Q_1$).
+
+
+## Exploratory Data Analysis
+
+### Cohort Baseline Summary
+
+@tbl-cohort-summary summarizes demographic, socioeconomic, expenditure, and follow-up characteristics across the `6,851` patients stratified by vital status. Deceased patients (`n = 851`) exhibit substantially higher cumulative 1975+ claim costs (median `$348,629`, IQR `$751,265`) than alive/right-censored patients (`n = 6,000`, median `$199,487`, IQR `$676,218`), reflecting intensive late-life healthcare utilization despite a slightly shorter median follow-up from their 1975+ anchor date (`30.9` years vs. `35.0` years). Over four-fifths of both groups have at least one record matching chronic-focus clinical keywords (`82.5%` among alive/censored and `86.6%` among deceased).
+
+```{r}
+#| label: tbl-cohort-summary
+#| tbl-cap: "Cohort demographics, cumulative claim costs, and follow-up duration by vital status (N = 6,851 patients)."
+targets::tar_read(tbl_cohort_summary)
+```
+
+### Annual Record Trends by Category
+
+Separating condition entries by record type shows longitudinal evolution (@fig-annual-trends). Across complete calendar years from 1975 to 2024, Clinical / Health Condition records consistently represent the largest volume, rising from roughly `2,200` records per year in 1975 to over `7,000` per year in the 2020s, with notable spikes around 2014 and 2020. Social / SDOH records surpass Administrative / Routine records after 1992. All three records reached a remarkable higher level after 2015. Partial records from 2025 are excluded in this plot to avoid displaying an artificial drop caused by incomplete calendar-year observation.
+
+```{r}
+#| label: fig-annual-trends
+#| fig-cap: "Annual condition and event records by category across calendar years (1975–2024)."
+#| fig-width: 7.5
+#| fig-height: 4.5
+targets::tar_read(fig_annual_trends)
+```
+
+### Most Frequent Clinical Conditions
+
+After filtering out administrative reminders and SDOH entries, @tbl-top-clinical reports the eight most frequently recorded items within the Clinical / Health Condition category. Common dental and upper respiratory conditions dominate record counts: *Gingivitis* (`42,188` records across `5,855` patients) and *Viral sinusitis* (`21,862` records across `5,785` patients) are the most frequent. *Otitis media* occurs primarily in early childhood (median age `3.0` years) and shows the longest median follow-up (`24.2` years; `96.3%` right-censored), whereas periodontal disorders (*Gingivitis* and *Gingival disease*) occur at older median ages (`40.0` and `38.7` years) with shorter median follow-up (`13.1` and `13.3` years).
+
+```{r}
+#| label: tbl-top-clinical
+#| tbl-cap: "Top eight most frequent records in the Clinical / Health Condition category (1975+)."
+targets::tar_read(tbl_top_clinical)
+```
+
+### Healthcare Costs Across Care Settings
+
+Encounter-level claim costs vary depending on care setting (@fig-cost-by-class). As shown on a base-10 logarithmic scale for positive cost encounters, skilled nursing facility (`snf`) has the highest median claim cost (above `$10,000`), followed by `inpatient` hospitalizations (median near `$8,500` with a very wide interquartile spread). `outpatient`, `emergency`, `wellness`, and `urgentcare` encounters cluster around median near `$850`–`$1,100`.
+
+```{r}
+#| label: fig-cost-by-class
+#| fig-cap: "Distribution of per-encounter claim costs (log10 scale) across major care settings (1975+)."
+#| fig-width: 7.5
+#| fig-height: 4.5
+targets::tar_read(fig_cost_by_class)
+```
+
+### Follow-Up After First Clinical Record
+
+@fig-km-survival displays a single-cohort Kaplan–Meier curve starting at each patient's first recorded Clinical / Health Condition (`n = 6,687` patients with at least one clinical record). The survival probability declines gradually over five decades, reaching approximately `92.5%` at 30 years and `77.0%` at 50 years. Because the vast majority of patients remain alive when records end in October 2025, the reduction in the risk set across follow-up intervals is primarily due to right-censoring.
+
+```{r}
+#| label: fig-km-survival
+#| fig-cap: "Kaplan–Meier curve of observed survival following each patient's first 1975+ clinical record, with 95% confidence band and risk table."
+#| fig-width: 7.5
+#| fig-height: 5.5
+targets::tar_read(fig_km_survival)
+```
+
+## Discussion
+
+Key limitations include:
+
+* The synthetic Synthea data does not imply real-world evidence.
+* This is a descriptive report, lacking formal statistical testing or survival modeling.
+* The vast majority of patients are right-censored at observation end, and the K-M curve shows overall post-clinical follow-up rather than causal survival for any specific condition or treatment.
+
+Future extensions may include:
+
+* Replace regex keyword matching with standardized code mappings (e.g., ICD-10 groupings).
+* Refine specific condition and age subsets.
+* Model chronic conditions as time-varying exposures.
